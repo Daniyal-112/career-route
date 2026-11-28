@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Book, Check, Download, Link, Printer, Restart, Share, Sparkle } from "./icons";
 import { load, save, KEYS } from "../lib/storage";
+import { formatDaily } from "../lib/format";
+
+// links come from our server, but only https is allowed so a tampered response can't inject javascript: urls
+function safeUrl(u) {
+  try {
+    const url = new URL(u);
+    return url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
 
 const DEMAND_TEXT = { High: "High demand", Medium: "Steady demand", Low: "Limited demand", Unknown: "No data yet" };
 const PRIORITY_TEXT = { Must: "Must learn", Should: "Should learn", Nice: "Nice to have" };
@@ -236,8 +247,10 @@ export default function CareerResult({ plan, onRestart }) {
         <aside className="result-side">
           <section className="time-card">
             <h2>Time it takes</h2>
-            <p className="time-figure">{c.timeCommitment.dailyHours}<span> hours a day</span></p>
-            <p className="time-months">for about {c.timeCommitment.totalMonths} months</p>
+            <p className="time-figure">{formatDaily(c.timeCommitment.dailyHours)}<span> a day</span></p>
+            <p className="time-months">
+              {c.timeCommitment.studyDays} days a week, for about {c.timeCommitment.totalMonths} months
+            </p>
             {c.timeCommitment.estimatedHours > 0 && (
               <p className="time-hours">≈ {c.timeCommitment.estimatedHours} focused hours to become job-ready</p>
             )}
@@ -261,11 +274,23 @@ export default function CareerResult({ plan, onRestart }) {
             <section className="side-card">
               <h2><Book width={15} height={15} /> Learn from</h2>
               <ul className="resources">
-                {c.resources.map((r) => (
-                  <li key={r.name}><span className="res-type">{r.type}</span>{r.name}</li>
-                ))}
+                {c.resources.map((r) => {
+                  const url = safeUrl(r.url);
+                  return (
+                    <li key={r.name}>
+                      <span className="res-type">{r.type}</span>
+                      {url ? (
+                        <a href={url} target="_blank" rel="noopener noreferrer">
+                          {r.name} <ArrowRight width={13} height={13} />
+                        </a>
+                      ) : (
+                        r.name
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
-              <p className="fine">Search these by name. We never link to unknown sites.</p>
+              <p className="fine">Free to start, hand-picked links only. Opens in a new tab.</p>
             </section>
           )}
         </aside>

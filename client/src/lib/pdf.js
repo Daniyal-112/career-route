@@ -1,3 +1,4 @@
+import { formatDaily } from "./format";
 
 const C = {
   ink: [24, 35, 61],
@@ -214,7 +215,7 @@ export async function downloadPlanPdf({ result, name, provider }) {
     font("bold", 10, C.route);
     doc.text(`${c.matchScore}% match`, W - M, y + 4.6, { align: "right" });
     font("normal", 9, C.muted);
-    doc.text(`${DEMAND[c.marketDemand.level] || ""}  -  ${c.timeCommitment.dailyHours} h/day for ~${c.timeCommitment.totalMonths} months`, M + 11, y + 9.6);
+    doc.text(`${DEMAND[c.marketDemand.level] || ""}  -  ${formatDaily(c.timeCommitment.dailyHours)}/day for ~${c.timeCommitment.totalMonths} months`, M + 11, y + 9.6);
     matchBar(W - M - 40, y + 7.6, 40, c.matchScore);
     y += 15;
   });
@@ -240,7 +241,7 @@ export async function downloadPlanPdf({ result, name, provider }) {
 
     const colW = (CW - 8) / 3;
     const facts = [
-      ["Daily time", `${c.timeCommitment.dailyHours} hours`],
+      ["Daily time", `${formatDaily(c.timeCommitment.dailyHours)}, ${c.timeCommitment.studyDays} days/wk`],
       ["Duration", `~${c.timeCommitment.totalMonths} months`],
       ["Market", DEMAND[c.marketDemand.level] || c.marketDemand.level],
     ];
@@ -329,8 +330,18 @@ export async function downloadPlanPdf({ result, name, provider }) {
         ensure(7);
         font("bold", 7.5, C.route);
         doc.text(safe(r.type).toUpperCase(), M, y + 4);
-        font("normal", 10.5, C.ink);
-        doc.text(safe(r.name), M + 22, y + 4);
+        const isLink = /^https:\/\//.test(r.url || "");
+        font("normal", 10.5, isLink ? C.route : C.ink);
+        // clickable in the PDF too, so a printed/downloaded plan still gets people started
+        if (isLink) {
+          doc.textWithLink(safe(r.name), M + 28, y + 4, { url: r.url });
+          const w = doc.getTextWidth(safe(r.name));
+          doc.setDrawColor(...C.route);
+          doc.setLineWidth(0.2);
+          doc.line(M + 28, y + 4.8, M + 28 + w, y + 4.8);
+        } else {
+          doc.text(safe(r.name), M + 28, y + 4);
+        }
         y += 6.5;
       });
       y += 2;

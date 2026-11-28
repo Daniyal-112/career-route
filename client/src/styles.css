@@ -643,3 +643,8 @@ button.roadmap-dot:focus-visible { border-radius: 50%; }
   .time-card h2, .time-note { color: var(--muted) !important; }
   .block, .side-card, .roadmap > li { break-inside: avoid; }
 }
+.resources a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; }
+.resources a svg { color: var(--route); flex: none; transition: transform 0.15s; }
+.resources a:hover { color: var(--route); text-decoration: underline; text-underline-offset: 3px; }
+.resources a:hover svg { transform: translateX(2px); }
+.resources a:focus-visible { outline: none; box-shadow: var(--focus); }
