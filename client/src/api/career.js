@@ -1,7 +1,10 @@
-async function request(url, options) {
+// empty in dev (vite proxy), set VITE_API_URL when the backend is on another domain
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+
+async function request(path, options) {
   let res;
   try {
-    res = await fetch(url, { ...options, credentials: "same-origin" });
+    res = await fetch(API_BASE + path, options);
   } catch {
     throw new Error("Can't reach the server. Check your internet connection and try again.");
   }
