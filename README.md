@@ -24,10 +24,11 @@ No sign-up, no email, and your name never leaves your browser.
 - **Market picture.** Demand in Pakistan, remote/abroad, and job titles to search. This comes from our own market notes,
   so the AI can't invent salaries or statistics.
 - **What to learn.** Skills you already know are skipped. The rest is marked *Must / Should / Nice to have*.
-- **Honest timeline.** The AI estimates total study hours, and the server turns that into months using your weekly hours.
-  Four hours a week gives a longer plan than twenty, as it should.
+- **Honest timeline.** The AI estimates total study hours, and the server turns that into months using the time you can
+  give each day (with one rest day a week). Thirty minutes a day gives a longer plan than four hours, as it should.
 - **Real learning resources.** Courses and certifications come from a curated list (CS50, Cisco NetAcad, TryHackMe,
-  DigiSkills.pk...), never from the AI, because it used to make up course names.
+  DigiSkills.pk...), never from the AI, because it used to make up course names. Every resource is a clickable link
+  (on screen and in the PDF), plus a YouTube channel for the field and a YouTube search for that exact career.
 - **Roadmap you can tick off.** Mark phases and "start this week" steps as done. Progress is saved on your device.
 - **One-click PDF**, share link, print view and dark mode.
 
