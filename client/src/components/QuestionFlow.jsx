@@ -4,7 +4,7 @@ import { computeCompass } from "../data/compass";
 import { load, save, KEYS } from "../lib/storage";
 import QuestionField from "./QuestionField";
 import JourneyRail from "./JourneyRail";
-import { ArrowLeft, ArrowRight, Edit, Sparkle } from "./icons";
+import { ArrowLeft, ArrowRight, Check, Edit, Sparkle } from "./icons";
 
 const isEmpty = (v) => v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
 const AUTO_ADVANCE_MS = 340;
@@ -40,6 +40,10 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
   const [idx, setIdx] = useState(() => Math.max(0, Number(load(KEYS.step, 0)) || 0));
   const [dir, setDir] = useState("fwd");
   const [fieldError, setFieldError] = useState(null);
+  // true when the user tapped an answer on the review screen, so we send them straight back after the change
+  const [editing, setEditing] = useState(false);
+  const editingRef = useRef(false);
+  const savedEdit = useRef(false);
   const timer = useRef(null);
   const digitBuf = useRef("");
   const digitTimer = useRef(null);
@@ -64,11 +68,14 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const go = useCallback((next) => {
+  const go = useCallback((next, edit = false) => {
     clearTimeout(timer.current);
-    setDir(next > safeIdx ? "fwd" : "back");
+    const to = Math.max(0, Math.min(next, total));
+    setDir(to > safeIdx ? "fwd" : "back");
     setFieldError(null);
-    setIdx(Math.max(0, Math.min(next, total)));
+    editingRef.current = edit && to < total;
+    setEditing(editingRef.current);
+    setIdx(to);
     if (window.innerWidth < 960) topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [safeIdx, total]);
 
@@ -76,8 +83,9 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
     if (!item) return;
     const msg = validate(item.q, answers[item.q.id]);
     if (msg) return setFieldError(msg);
-    go(safeIdx + 1);
-  }, [item, answers, go, safeIdx]);
+    if (editing) savedEdit.current = true;
+    go(editing ? total : safeIdx + 1);
+  }, [item, answers, go, safeIdx, editing, total]);
 
   const setAnswer = useCallback((q, value) => {
     setAnswers((prev) => ({ ...prev, [q.id]: value }));
@@ -86,7 +94,14 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
     if (q.type === "single" || q.type === "scale") {
       timer.current = setTimeout(() => {
         setDir("fwd");
-        setIdx((i) => i + 1);
+        if (editingRef.current) {
+          editingRef.current = false;
+          savedEdit.current = true;
+          setEditing(false);
+          setIdx(Number.MAX_SAFE_INTEGER); // clamped to the review screen
+        } else {
+          setIdx((i) => i + 1);
+        }
       }, AUTO_ADVANCE_MS);
     }
   }, [setAnswers]);
@@ -136,10 +151,18 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
     return () => window.removeEventListener("keydown", onKey);
   }, [item, onReview, answers, setAnswer, next, go, safeIdx]);
 
+  // a changed answer can unlock new required questions (e.g. switching stage), ask those before the review
+  useEffect(() => {
+    if (!onReview || !savedEdit.current) return;
+    savedEdit.current = false;
+    const missing = flow.findIndex(({ q }) => validate(q, answers[q.id]));
+    if (missing !== -1) go(missing, true);
+  }, [onReview, flow, answers, go]);
+
   const submit = () => {
     const bad = flow.findIndex(({ q }) => validate(q, answers[q.id]));
     if (bad !== -1) {
-      go(bad);
+      go(bad, true);
       setFieldError(validate(flow[bad].q, answers[flow[bad].q.id]));
       return;
     }
@@ -155,7 +178,7 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
   const pct = Math.round((safeIdx / Math.max(1, total)) * 100);
   const minutesLeft = Math.max(1, Math.ceil(((total - safeIdx) * 7) / 60));
   const currentSection = onReview ? steps.length : item.si;
-  const cheerText = onReview ? null : cheer(safeIdx, total, name);
+  const cheerText = onReview || editing ? null : cheer(safeIdx, total, name);
 
   return (
     <div className="form-layout" ref={topRef}>
@@ -172,8 +195,8 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
         <div className="progress" aria-label={`${pct}% complete`}>
           <div className="progress-track"><span style={{ width: `${onReview ? 100 : pct}%` }} /></div>
           <div className="progress-meta">
-            <span>{onReview ? "All done" : `Question ${safeIdx + 1} of ${total}`}</span>
-            <span>{onReview ? "Review" : `~${minutesLeft} min left`}</span>
+            <span>{onReview ? "All done" : editing ? "Changing one answer" : `Question ${safeIdx + 1} of ${total}`}</span>
+            <span>{onReview ? "Review" : editing ? "Back to review after this" : `~${minutesLeft} min left`}</span>
           </div>
         </div>
 
@@ -213,7 +236,7 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
                       const i = flow.findIndex((f) => f.q.id === q.id);
                       return (
                         <li key={q.id}>
-                          <button type="button" onClick={() => go(i)}>
+                          <button type="button" onClick={() => go(i, true)}>
                             <span className="r-q">{q.label}</span>
                             <span className={`r-a ${isEmpty(answers[q.id]) ? "skipped" : ""}`}>{formatAnswer(q, answers[q.id])}</span>
                             <Edit width={14} height={14} />
@@ -230,7 +253,11 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
 
         <footer className="panel-foot">
           <div className="foot-left">
-            {safeIdx > 0 && (
+            {editing ? (
+              <button type="button" className="btn btn-ghost" onClick={() => go(total)}>
+                <ArrowLeft /> Back to review
+              </button>
+            ) : safeIdx > 0 && (
               <button type="button" className="btn btn-ghost" onClick={() => go(safeIdx - 1)}>
                 <ArrowLeft /> Back
               </button>
@@ -255,9 +282,15 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
               <span className="kbd-hint" aria-hidden="true">
                 {item.q.type === "text" ? "press Enter ↵" : "type a number to pick · Enter ↵"}
               </span>
-              <button type="button" className="btn btn-primary" onClick={next}>
-                {!item.q.required && isEmpty(answers[item.q.id]) ? "Skip" : "Next"} <ArrowRight />
-              </button>
+              {editing ? (
+                <button type="button" className="btn btn-primary" onClick={next}>
+                  <Check /> Save and review
+                </button>
+              ) : (
+                <button type="button" className="btn btn-primary" onClick={next}>
+                  {!item.q.required && isEmpty(answers[item.q.id]) ? "Skip" : "Next"} <ArrowRight />
+                </button>
+              )}
             </div>
           )}
         </footer>
