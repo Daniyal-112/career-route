@@ -26,7 +26,7 @@ const sample = {
   freeTime: ['Puzzles / chess', 'Gaming'],
   priorities: ['Going abroad', 'Good salary'],
   plan: 'MS / PhD',
-  weeklyLearningHours: '10–20',
+  dailyLearningHours: '2 hours',
   dream: 'ML engineer at a remote startup',
 };
 
