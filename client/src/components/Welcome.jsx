@@ -8,7 +8,7 @@ const PERKS = [
   { icon: Sparkle, title: "Your career persona", text: "A profile of how you think, based on your own answers." },
   { icon: Target, title: "3 careers ranked for you", text: "Each with a match score and the reasons from your answers." },
   { icon: Briefcase, title: "Real market picture", text: "Demand in Pakistan, remote and abroad, plus job titles to search." },
-  { icon: Compass, title: "Week-by-week roadmap", text: "Sized to the hours you actually have. Tick off phases as you go." },
+  { icon: Compass, title: "Week-by-week roadmap", text: "Sized to the time you can give each day. Tick off phases as you go." },
 ];
 
 const STEPS = [
@@ -28,7 +28,7 @@ export default function Welcome({ onStart, hasDraft, lastPlan, onShowLast }) {
           </h1>
           <p className="lead">
             Tell us how you got here and what you actually enjoy. Get three careers matched to you,
-            what the market looks like, exactly what to learn, and a roadmap built around your hours.
+            what the market looks like, exactly what to learn, and a roadmap built around your daily time.
           </p>
           <div className="welcome-actions">
             <button className="btn btn-primary btn-lg" onClick={onStart}>

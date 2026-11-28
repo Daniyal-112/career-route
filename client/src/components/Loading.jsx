@@ -12,7 +12,7 @@ const STAGES = [
 
 const TIPS = [
   "Two finished projects on GitHub usually say more about you than ten tutorial certificates.",
-  "An hour a day for six months adds up to about 180 hours. That's a real foundation.",
+  "An hour a day, six days a week, for six months is about 150 hours. That's a real foundation.",
   "Most good first jobs come through people: seniors, societies and hackathons.",
   "Picking a field your family chose is normal. What matters is what you choose next.",
   "You don't need to know everything. You need to know one thing well enough to build with it.",
