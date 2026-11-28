@@ -48,6 +48,12 @@ if (allowedOrigins.length) {
   app.use("/api", cors({ origin: allowedOrigins, methods: ["GET", "POST"], maxAge: 600 }));
 }
 
+// uptime monitor pings this to keep the free Render instance awake, so it skips the rate limit
+app.get("/api/health", (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ ok: true, db: mongoose.connection.readyState === 1 });
+});
+
 app.use("/api", express.json({ limit: "10kb", strict: true }));
 app.use(
   "/api",
@@ -58,7 +64,6 @@ app.use("/api", (_req, res, next) => {
   next();
 });
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, db: mongoose.connection.readyState === 1 }));
 app.use("/api/career", careerRoutes);
 app.use("/api", (_req, res) => res.status(404).json({ message: "Not found" }));
 
