@@ -402,12 +402,13 @@ export const sections = [
         options: ["Get a job", "Freelancing", "Start a startup", "MS / PhD", "Switch my career", "Not sure yet"],
       },
       {
-        id: "weeklyLearningHours",
+        id: "dailyLearningHours",
         emoji: "⏱️",
-        label: "How many hours a week can you give to learning?",
+        label: "How much time can you give to learning every day?",
         type: "single",
         required: true,
-        options: ["Less than 5", "5–10", "10–20", "20+"],
+        hint: "Be honest. Your timeline is built on this, with one rest day a week.",
+        options: ["30 minutes", "1 hour", "2 hours", "3 hours", "4 hours or more"],
       },
       {
         id: "dream",
