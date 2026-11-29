@@ -8,6 +8,7 @@ import cors from "cors";
 import mongoose from "mongoose";
 import rateLimit from "express-rate-limit";
 import careerRoutes from "./routes/career.js";
+import feedbackRoutes from "./routes/feedback.js";
 
 const app = express();
 const isProd = process.env.NODE_ENV === "production";
@@ -65,6 +66,7 @@ app.use("/api", (_req, res, next) => {
 });
 
 app.use("/api/career", careerRoutes);
+app.use("/api/feedback", feedbackRoutes);
 app.use("/api", (_req, res) => res.status(404).json({ message: "Not found" }));
 
 // serve the react build so the whole app runs as one deploy
