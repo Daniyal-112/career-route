@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Book, Check, Download, Link, Printer, Restart, Share, Sparkle } from "./icons";
 import { load, save, KEYS } from "../lib/storage";
 import { formatDaily } from "../lib/format";
+import FeedbackCard from "./FeedbackCard";
 
 // links come from our server, but only https is allowed so a tampered response can't inject javascript: urls
 function safeUrl(u) {
@@ -326,6 +327,8 @@ export default function CareerResult({ plan, onRestart }) {
           </section>
         )}
       </div>
+
+      {!shared && <FeedbackCard defaultName={first} planId={id} planKey={planKey} />}
 
       <footer className="result-foot">
         {actions}

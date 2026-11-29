@@ -21,3 +21,10 @@ export const analyzeCareer = (answers) =>
   });
 
 export const getResult = (id) => request(`/api/career/r/${encodeURIComponent(id)}`);
+
+export const sendFeedback = (feedback) =>
+  request("/api/feedback", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(feedback),
+  });

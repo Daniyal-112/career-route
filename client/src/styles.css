@@ -648,3 +648,22 @@ button.roadmap-dot:focus-visible { border-radius: 50%; }
 .resources a:hover { color: var(--route); text-decoration: underline; text-underline-offset: 3px; }
 .resources a:hover svg { transform: translateX(2px); }
 .resources a:focus-visible { outline: none; box-shadow: var(--focus); }
+
+.feedback { margin-top: 24px; background: var(--surface); border-radius: var(--r-lg); padding: 28px 30px; border: 1px solid var(--line); }
+.feedback h2 { display: flex; align-items: center; gap: 8px; }
+.feedback h2 svg { color: var(--route); }
+.feedback-form { display: grid; gap: 6px; margin-top: 14px; max-width: 640px; }
+.feedback-label { font-size: 0.86rem; font-weight: 600; color: var(--ink-soft); margin-top: 8px; }
+.feedback-form input, .feedback-form textarea {
+  width: 100%; font: inherit; color: var(--ink); background: var(--paper);
+  border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; resize: vertical;
+}
+.feedback-form input:focus, .feedback-form textarea:focus { outline: none; border-color: var(--route); box-shadow: var(--focus); }
+.feedback-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.feedback .alert { margin: 8px 0 0; }
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.feedback.is-sent { display: flex; align-items: center; gap: 14px; }
+.feedback.is-sent h2 { margin: 0 0 2px; }
+.feedback-done { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--route-soft); color: var(--route); animation: pop 0.25s; }
+@media (max-width: 720px) { .feedback { padding: 22px 18px; } }
+@media print { .feedback { display: none !important; } }

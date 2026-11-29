@@ -25,4 +25,5 @@ export const KEYS = {
   lastPlan: "cr-last-plan",
   theme: "cr-theme",
   progress: (id) => `cr-progress:${id}`,
+  feedback: (id) => `cr-feedback:${id}`,
 };
