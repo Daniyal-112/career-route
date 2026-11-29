@@ -56,7 +56,12 @@ RULES
     If currentSkills is "None yet", start the roadmap from absolute basics.
 13. "nextSteps": 3-5 tiny, specific actions doable THIS WEEK (each under 20 words).
 14. "avoid": 1-2 fields that clearly don't fit, with a kind reason based on their answers.
-15. Write all text in ${LANGUAGE}. Be encouraging but honest. No emojis. Keep sentences short.
+15. "projects": EXACTLY 5 portfolio project ideas for EACH career (2 Beginner, 2 Intermediate, 1 Advanced, in that order),
+    sized to the student's current skills. Each has a specific, catchy title, ONE short sentence on what it does
+    and what it proves to an employer, a level, and 2-4 skills or tools it uses.
+    They must be different from the roadmap milestoneProjects, realistic to build alone, and where it fits use
+    local context (Pakistani businesses, Urdu, local problems). Avoid overdone ideas like a plain to-do app or calculator.
+16. Write all text in ${LANGUAGE}. Be encouraging but honest. No emojis. Keep sentences short.
 `;
 
 // one JSON schema for every provider (gemini.js converts it to its own format)
@@ -74,6 +79,16 @@ const RESPONSE_SCHEMA = {
     strengths: strArr,
     summary: str,
     influenceNote: str,
+    avoid: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { field: str, reason: str },
+        required: ["field", "reason"],
+      },
+    },
+    nextSteps: strArr,
+    // keep the long careers list last, small models tend to nest anything after it inside the last career
     topCareers: {
       type: "array",
       items: {
@@ -119,6 +134,19 @@ const RESPONSE_SCHEMA = {
               required: ["phase", "durationWeeks", "topics", "milestoneProject"],
             },
           },
+          projects: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                title: str,
+                level: { type: "string", enum: ["Beginner", "Intermediate", "Advanced"] },
+                description: str,
+                skills: strArr,
+              },
+              required: ["title", "level", "description", "skills"],
+            },
+          },
           timeCommitment: {
             type: "object",
             properties: { estimatedHours: { type: "integer" }, note: str },
@@ -127,21 +155,12 @@ const RESPONSE_SCHEMA = {
         },
         required: [
           "title", "matchScore", "whyYou", "dayInLife", "marketDemand",
-          "alreadyHave", "skillsToLearn", "roadmap", "timeCommitment",
+          "alreadyHave", "skillsToLearn", "roadmap", "projects", "timeCommitment",
         ],
       },
     },
-    avoid: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: { field: str, reason: str },
-        required: ["field", "reason"],
-      },
-    },
-    nextSteps: strArr,
   },
-  required: ["persona", "strengths", "summary", "influenceNote", "topCareers", "avoid", "nextSteps"],
+  required: ["persona", "strengths", "summary", "influenceNote", "avoid", "nextSteps", "topCareers"],
 };
 
 // students pick time per day, we assume one rest day so a week has 6 study days
@@ -160,7 +179,9 @@ DAILY STUDY TIME: ${daily} hours a day, ${STUDY_DAYS} days a week (${daily * STU
 MARKET DATA LAST UPDATED: ${marketData.lastUpdated}
 
 MARKET DATA (the only allowed source for market demand):
-${JSON.stringify(marketData.fields)}`;
+${JSON.stringify(marketData.fields)}
+
+Return exactly 3 topCareers, and exactly 5 projects inside each career.`;
 }
 
 // never trust the AI output shape, clean everything before it's saved or rendered
@@ -170,6 +191,7 @@ const SA = (v, max, len) => A(v, max).map((x) => S(x, len)).filter(Boolean);
 const oneOf = (v, list, fallback) => (list.includes(v) ? v : fallback);
 const clamp = (n, lo, hi, fallback) => (Number.isFinite(Number(n)) ? Math.min(hi, Math.max(lo, Number(n))) : fallback);
 const PRIORITY_ORDER = { Must: 0, Should: 1, Nice: 2 };
+const LEVEL_ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 };
 
 // AI only estimates hours, months are calculated here from the student's daily time
 const WEEKS_PER_MONTH = 4.33;
@@ -233,6 +255,15 @@ function normaliseCareer(c = {}, dailyHours = 1.5) {
         milestoneProject: S(p?.milestoneProject, 240),
       }))
       .filter((p) => p.phase),
+    projects: A(c.projects, 5)
+      .map((p) => ({
+        title: S(p?.title, 80),
+        level: oneOf(p?.level, ["Beginner", "Intermediate", "Advanced"], "Intermediate"),
+        description: S(p?.description, 300),
+        skills: SA(p?.skills, 4, 40),
+      }))
+      .filter((p) => p.title && p.description)
+      .sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]),
     resources: resourcesFor(c.title),
     timeCommitment: timeFrom(tc, dailyHours),
   };
@@ -242,7 +273,12 @@ export function normaliseResult(data = {}, answers = {}) {
   const dailyHours = dailyFrom(answers);
   const influenced = INFLUENCED.includes(answers.interReason) || INFLUENCED.includes(answers.degreeReason);
   const topCareers = A(data.topCareers, 3).map((c) => finishCareer(c, dailyHours)).sort((a, b) => b.matchScore - a.matchScore);
-  if (topCareers.length === 0) throw new Error("Invalid AI response: topCareers missing");
+  // small models sometimes stop after one career, treat that as a bad answer so the next attempt/provider runs
+  if (topCareers.length < 3) {
+    const err = new Error(`Invalid AI response: expected 3 careers, got ${topCareers.length}`);
+    err.code = "incomplete";
+    throw err;
+  }
   return {
     persona: { title: S(data.persona?.title, 60), tagline: S(data.persona?.tagline, 200) },
     strengths: SA(data.strengths, 3, 50),
@@ -264,7 +300,7 @@ function parse(text, answers) {
   return normaliseResult(JSON.parse(clean), answers);
 }
 
-const RETRYABLE = [429, 500, 502, 503, 504, "json_validate_failed"];
+const RETRYABLE = [429, 500, 502, 503, 504, "json_validate_failed", "incomplete"];
 const isRetryable = (err) =>
   RETRYABLE.includes(err?.code) || RETRYABLE.includes(err?.status) || err instanceof SyntaxError;
 
