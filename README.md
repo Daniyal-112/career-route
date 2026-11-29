@@ -30,6 +30,7 @@ No sign-up, no email, and your name never leaves your browser.
   DigiSkills.pk...), never from the AI, because it used to make up course names. Every resource is a clickable link
   (on screen and in the PDF), plus a YouTube channel for the field and a YouTube search for that exact career.
 - **Roadmap you can tick off.** Mark phases and "start this week" steps as done. Progress is saved on your device.
+- **Projects to build.** Each career comes with 5 portfolio project ideas, easy to hard, with the skills each one uses.
 - **One-click PDF**, share link, print view and dark mode.
 
 ## How the questionnaire feels
