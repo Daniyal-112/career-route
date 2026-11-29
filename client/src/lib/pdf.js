@@ -323,6 +323,31 @@ export async function downloadPlanPdf({ result, name, provider }) {
       y += 4;
     });
 
+    if (c.projects?.length) {
+      divider();
+      heading("Projects to build");
+      c.projects.forEach((p, pi) => {
+        font("normal", 10, C.soft);
+        const desc = doc.splitTextToSize(safe(p.description), CW - 9);
+        const skills = p.skills?.length ? doc.splitTextToSize(safe(p.skills.join(" - ")), CW - 9) : [];
+        ensure(10 + (desc.length + skills.length) * lh(10));
+        font("bold", 10, C.route);
+        doc.text(String(pi + 1).padStart(2, "0"), M, y + 4.2);
+        font("bold", 11, C.ink);
+        doc.text(safe(p.title), M + 9, y + 4.2);
+        font("bold", 7.5, C.muted);
+        doc.text(safe(p.level).toUpperCase(), W - M, y + 4.2, { align: "right" });
+        y += 7.5;
+        font("normal", 10, C.soft);
+        desc.forEach((l) => { ensure(lh(10)); doc.text(l, M + 9, y + 3); y += lh(10); });
+        if (skills.length) {
+          font("italic", 9, C.muted);
+          skills.forEach((l) => { ensure(lh(9)); doc.text(l, M + 9, y + 3); y += lh(9); });
+        }
+        y += 3;
+      });
+    }
+
     if (c.resources?.length) {
       divider();
       heading("Learning resources", { size: 11.5 });

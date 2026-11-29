@@ -243,6 +243,31 @@ export default function CareerResult({ plan, onRestart }) {
             </ol>
             <p className="fine tick-hint">Tip: tap a circle to mark a phase done. Progress is saved on this device.</p>
           </section>
+
+          {c.projects?.length > 0 && (
+            <section className="block">
+              <div className="block-head">
+                <h2>Projects to build</h2>
+                <span className="roadmap-progress">{c.projects.length} ideas · easy to hard</span>
+              </div>
+              <ol className="projects">
+                {c.projects.map((p, i) => (
+                  <li key={p.title} className={`project project-${p.level.toLowerCase()}`}>
+                    <div className="project-top">
+                      <span className="project-num">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="project-level">{p.level}</span>
+                    </div>
+                    <h3>{p.title}</h3>
+                    <p>{p.description}</p>
+                    {p.skills?.length > 0 && (
+                      <ul className="project-skills">{p.skills.map((s) => <li key={s}>{s}</li>)}</ul>
+                    )}
+                  </li>
+                ))}
+              </ol>
+              <p className="fine">Put each one on GitHub with a short README and screenshots. That's your portfolio.</p>
+            </section>
+          )}
         </div>
 
         <aside className="result-side">
