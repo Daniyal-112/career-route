@@ -87,6 +87,7 @@ career-route/
 │       │   ├── JourneyRail.jsx  # section progress + live career compass
 │       │   ├── Loading.jsx      # staged progress and tips while the AI works
 │       │   ├── CareerResult.jsx # the career plan page
+│       │   ├── FeedbackCard.jsx # name + feedback form under the plan
 │       │   ├── RouteArt.jsx     # the "transit line" illustration
 │       │   └── icons.jsx        # inline SVG icons
 │       ├── data/
@@ -100,11 +101,13 @@ career-route/
     ├── server.js                # security headers, CORS, rate limits, routes, serves client/dist
     ├── package.json
     ├── routes/
-    │   └── career.js            # POST /analyze, GET /r/:id
+    │   ├── career.js            # POST /analyze, GET /r/:id
+    │   └── feedback.js          # POST /api/feedback (name + message)
     ├── middleware/
     │   └── validateAnswers.js   # checks every answer against shared/questions.js
     ├── models/
-    │   └── Assessment.js        # saved plans, random share ids, auto-delete after N days
+    │   ├── Assessment.js        # saved plans, random share ids, auto-delete after N days
+    │   └── Feedback.js          # feedback from users, kept until you delete it
     ├── services/
     │   ├── careerAI.js          # prompt, JSON schema, output cleanup, fallback between providers
     │   └── providers/
@@ -216,6 +219,7 @@ All of these go in `server/.env`. Only one AI key is required, everything else h
 |---|---|---|
 | `POST` | `/api/career/analyze` | Takes the answers, returns `{ id, provider, result }` |
 | `GET` | `/api/career/r/:id` | Returns a saved plan for a share link. Answers are never returned |
+| `POST` | `/api/feedback` | Saves `{ name, message }` to the `feedbacks` collection. Needs MongoDB, 5 per hour per IP |
 | `GET` | `/api/health` | Returns `{ ok, db }`. Not rate limited, so it's safe for uptime monitors |
 
 ---
