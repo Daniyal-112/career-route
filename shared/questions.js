@@ -47,11 +47,10 @@ export const sections = [
   {
     id: "basic",
     short: "You",
-    title: "Let's start with you",
+    title: "About you",
     questions: [
       {
         id: "name",
-        emoji: "👋",
         label: "What should we call you?",
         type: "text",
         maxLength: 30,
@@ -61,7 +60,6 @@ export const sections = [
       },
       {
         id: "stage",
-        emoji: "📍",
         label: "Where are you right now?",
         type: "single",
         required: true,
@@ -75,7 +73,6 @@ export const sections = [
       },
       {
         id: "currentWork",
-        emoji: "💼",
         label: "What kind of work do you do now?",
         type: "single",
         showIf: isWorking,
@@ -94,12 +91,11 @@ export const sections = [
 
   {
     id: "intermediate",
-    short: "Roots",
-    title: "How it all started",
+    short: "School",
+    title: "Before university",
     questions: [
       {
         id: "interField",
-        emoji: "🎒",
         label: "Which group did you study in intermediate?",
         type: "single",
         required: true,
@@ -116,7 +112,6 @@ export const sections = [
       },
       {
         id: "interReason",
-        emoji: "🤔",
         label: "Honestly, why did you pick it?",
         type: "single",
         required: true,
@@ -131,7 +126,6 @@ export const sections = [
       },
       {
         id: "interFavSubjects",
-        emoji: "📚",
         label: "Which subjects did you actually enjoy?",
         type: "multi",
         min: 1,
@@ -143,7 +137,6 @@ export const sections = [
       },
       {
         id: "targetDegree",
-        emoji: "🎓",
         label: "Which degree are you thinking about?",
         type: "single",
         showIf: isInter,
@@ -155,12 +148,11 @@ export const sections = [
   {
     id: "university",
     short: "University",
-    title: "Your university story",
+    title: "University",
     showIf: (a) => !isInter(a),
     questions: [
       {
         id: "degree",
-        emoji: "🎓",
         label: "Which degree are you doing (or did you do)?",
         type: "single",
         required: true,
@@ -168,7 +160,6 @@ export const sections = [
       },
       {
         id: "degreeReason",
-        emoji: "🧭",
         label: "And why this degree?",
         type: "single",
         required: true,
@@ -183,7 +174,6 @@ export const sections = [
       },
       {
         id: "likedCourses",
-        emoji: "💚",
         label: "Which courses did you enjoy most?",
         type: "multi",
         min: 1,
@@ -194,7 +184,6 @@ export const sections = [
       },
       {
         id: "dislikedCourses",
-        emoji: "😴",
         label: "Which ones felt boring or painful?",
         type: "multi",
         max: 3,
@@ -203,7 +192,6 @@ export const sections = [
       },
       {
         id: "codingFeeling",
-        emoji: "⌨️",
         label: "How do you feel about coding?",
         type: "scale",
         required: true,
@@ -212,7 +200,6 @@ export const sections = [
       },
       {
         id: "groupRole",
-        emoji: "👥",
         label: "In group projects, you are usually the one doing…",
         type: "single",
         options: [
@@ -227,7 +214,6 @@ export const sections = [
       },
       {
         id: "fypDomain",
-        emoji: "🛠️",
         label: "What's your FYP / biggest project about?",
         type: "single",
         showIf: (a) => !isEarlyUni(a),
@@ -247,7 +233,6 @@ export const sections = [
       },
       {
         id: "activities",
-        emoji: "🏆",
         label: "Anything you've done outside class?",
         type: "multi",
         hint: "Select all that apply",
@@ -269,11 +254,10 @@ export const sections = [
   {
     id: "skills",
     short: "Skills",
-    title: "Your toolkit",
+    title: "What you already know",
     questions: [
       {
         id: "currentSkills",
-        emoji: "🧰",
         label: "Which of these do you already know?",
         type: "multi",
         hint: "Your roadmap will skip these",
@@ -287,7 +271,6 @@ export const sections = [
       },
       {
         id: "projectsCount",
-        emoji: "🚀",
         label: "How many projects have you built on your own (outside class)?",
         type: "single",
         options: ["0", "1–2", "3–5", "5+"],
@@ -297,12 +280,11 @@ export const sections = [
 
   {
     id: "style",
-    short: "Vibe",
-    title: "What makes you tick",
+    short: "Interests",
+    title: "What you enjoy",
     questions: [
       {
         id: "buildPreference",
-        emoji: "✨",
         label: "Which of these sound the most fun to you?",
         type: "multi",
         min: 1,
@@ -330,7 +312,6 @@ export const sections = [
       },
       {
         id: "mathComfort",
-        emoji: "➗",
         label: "How comfortable are you with math and stats?",
         type: "scale",
         minLabel: "Not at all",
@@ -338,7 +319,6 @@ export const sections = [
       },
       {
         id: "bugApproach",
-        emoji: "🐛",
         label: "You're stuck on a problem for an hour. You…",
         type: "single",
         options: [
@@ -350,7 +330,6 @@ export const sections = [
       },
       {
         id: "freeTime",
-        emoji: "🎮",
         label: "What do you do in your free time?",
         type: "multi",
         max: 3,
@@ -374,11 +353,10 @@ export const sections = [
   {
     id: "goals",
     short: "Goals",
-    title: "Where you want to go",
+    title: "Your goals",
     questions: [
       {
         id: "priorities",
-        emoji: "🎯",
         label: "What matters most to you in a career?",
         type: "multi",
         min: 1,
@@ -396,14 +374,12 @@ export const sections = [
       },
       {
         id: "plan",
-        emoji: "🗺️",
         label: "What's your next big move?",
         type: "single",
         options: ["Get a job", "Freelancing", "Start a startup", "MS / PhD", "Switch my career", "Not sure yet"],
       },
       {
         id: "dailyLearningHours",
-        emoji: "⏱️",
         label: "How much time can you give to learning every day?",
         type: "single",
         required: true,
@@ -412,12 +388,11 @@ export const sections = [
       },
       {
         id: "dream",
-        emoji: "💭",
         label: "Any dream job or company in mind?",
         type: "text",
         maxLength: 120,
         placeholder: "e.g. Network engineer at a big telecom",
-        hint: "Optional, but it makes your plan more personal.",
+        hint: "Optional. Leave it empty if nothing comes to mind.",
       },
     ],
   },
