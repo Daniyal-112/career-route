@@ -30,7 +30,7 @@ export default function JourneyRail({ steps, current, flow, idx, onJump, compass
       </ol>
 
       <div className="compass-card">
-        <p className="compass-title"><Compass width={16} height={16} /> Live career compass</p>
+        <p className="compass-title"><Compass width={16} height={16} /> Where you're leaning</p>
         {compass.ready ? (
           <ul className="compass-list">
             {compass.items.map((c, i) => (
@@ -41,9 +41,9 @@ export default function JourneyRail({ steps, current, flow, idx, onJump, compass
             ))}
           </ul>
         ) : (
-          <p className="compass-empty">Answer a few questions and watch your direction appear here.</p>
+          <p className="compass-empty">Answer a few questions and this fills in.</p>
         )}
-        <p className="compass-note">An early signal. Your full AI plan goes much deeper.</p>
+        <p className="compass-note">A rough guess from your answers so far.</p>
       </div>
     </aside>
   );

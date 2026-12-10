@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { sendFeedback } from "../api/career";
 import { load, save, KEYS } from "../lib/storage";
-import { Check, Sparkle } from "./icons";
+import { Check } from "./icons";
 
 const MAX = 1000;
 
@@ -19,8 +19,8 @@ export default function FeedbackCard({ defaultName, planId, planKey }) {
       <section className="feedback card is-sent" aria-live="polite">
         <span className="feedback-done"><Check width={16} height={16} /></span>
         <div>
-          <h2>Thanks for the feedback!</h2>
-          <p className="fine">I read every message. It really helps make Career Route better.</p>
+          <h2>Thanks, got it.</h2>
+          <p className="fine">I read all of these and use them to fix things.</p>
         </div>
       </section>
     );
@@ -44,8 +44,8 @@ export default function FeedbackCard({ defaultName, planId, planKey }) {
 
   return (
     <section className="feedback card">
-      <h2><Sparkle width={15} height={15} /> How was your plan?</h2>
-      <p className="fine">Something off, missing or confusing? Tell me. Only your name and message are saved.</p>
+      <h2>How was your plan?</h2>
+      <p className="fine">If something felt wrong, missing or confusing, tell me. Only your name and message are saved.</p>
 
       <form className="feedback-form" onSubmit={submit} noValidate>
         <label className="feedback-label" htmlFor="fb-name">Your name</label>

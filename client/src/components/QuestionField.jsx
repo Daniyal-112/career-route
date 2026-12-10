@@ -3,7 +3,7 @@ import { Check } from "./icons";
 import { isExclusiveOption, toggleMultiValue } from "../data/questions";
 
 export default function QuestionField({ question, value, onChange, onEnter, error }) {
-  const { id, label, type, options = [], max, hint, required, minLabel, maxLabel, placeholder, maxLength, emoji } = question;
+  const { id, label, type, options = [], max, hint, required, minLabel, maxLabel, placeholder, maxLength } = question;
   const selected = Array.isArray(value) ? value : [];
   // 3 cols only for long lists with short labels, otherwise text wraps too much
   const avgLen = options.reduce((n, o) => n + o.length, 0) / Math.max(1, options.length);
@@ -22,7 +22,6 @@ export default function QuestionField({ question, value, onChange, onEnter, erro
   return (
     <fieldset className={`question ${error ? "has-error" : ""}`} id={`q-${id}`} aria-describedby={error ? `err-${id}` : undefined}>
       <legend className="q-legend">
-        {emoji && <span className="q-emoji" aria-hidden="true">{emoji}</span>}
         <span className="q-label">{label}</span>
       </legend>
 

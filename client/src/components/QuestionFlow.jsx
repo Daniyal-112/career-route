@@ -4,7 +4,7 @@ import { computeCompass } from "../data/compass";
 import { load, save, KEYS } from "../lib/storage";
 import QuestionField from "./QuestionField";
 import JourneyRail from "./JourneyRail";
-import { ArrowLeft, ArrowRight, Check, Edit, Sparkle } from "./icons";
+import { ArrowLeft, ArrowRight, Check, Edit } from "./icons";
 
 const isEmpty = (v) => v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
 const AUTO_ADVANCE_MS = 340;
@@ -22,11 +22,11 @@ function formatAnswer(q, v) {
   return String(v);
 }
 
-function cheer(idx, total, name) {
+function cheer(idx, total) {
   if (idx === 0) return null;
-  if (idx === total - 1) return "Last one!";
-  if (idx === Math.floor(total / 2)) return name ? `Halfway there, ${name}!` : "Halfway there!";
-  if (idx === Math.floor(total * 0.8)) return "Almost done";
+  if (idx === total - 1) return "Last question";
+  if (idx === Math.floor(total / 2)) return "Halfway through";
+  if (idx === Math.floor(total * 0.8)) return "Nearly done";
   return null;
 }
 
@@ -178,7 +178,7 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
   const pct = Math.round((safeIdx / Math.max(1, total)) * 100);
   const minutesLeft = Math.max(1, Math.ceil(((total - safeIdx) * 7) / 60));
   const currentSection = onReview ? steps.length : item.si;
-  const cheerText = onReview || editing ? null : cheer(safeIdx, total, name);
+  const cheerText = onReview || editing ? null : cheer(safeIdx, total);
 
   return (
     <div className="form-layout" ref={topRef}>
@@ -201,7 +201,7 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
         </div>
 
         {compass.ready && !onReview && (
-          <p className="compass-chip"><Sparkle width={13} height={13} /> Leaning toward <strong>{compass.items[0].label}</strong></p>
+          <p className="compass-chip">Leaning towards <strong>{compass.items[0].label}</strong></p>
         )}
 
         {!onReview && (
@@ -222,9 +222,9 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
 
         {onReview && (
           <div className={`q-card review slide-${dir}`}>
-            <p className="q-kicker"><span>Ready when you are</span></p>
-            <h2 className="review-title">{name ? `Nice work, ${name}.` : "Nice work."} Your route is ready to draw.</h2>
-            <p className="review-sub">Check your answers below, or tap any one to change it.</p>
+            <p className="q-kicker"><span>Review</span></p>
+            <h2 className="review-title">{name ? `That's all, ${name}.` : "That's all the questions."}</h2>
+            <p className="review-sub">Have a quick look. Tap any answer to change it.</p>
             {error && <div className="alert" role="alert">{error}</div>}
 
             <div className="review-list">
@@ -274,8 +274,8 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
           </div>
 
           {onReview ? (
-            <button type="button" className="btn btn-primary btn-lg btn-glow" onClick={submit}>
-              <Sparkle /> Build my career plan
+            <button type="button" className="btn btn-primary btn-lg" onClick={submit}>
+              Make my plan <ArrowRight />
             </button>
           ) : (
             <div className="foot-right">

@@ -4,10 +4,10 @@ import { Check } from "./icons";
 
 const STAGES = [
   "Reading your answers",
-  "Finding your career persona",
-  "Matching you with market data",
-  "Building your week-by-week roadmap",
-  "Polishing your plan",
+  "Comparing careers",
+  "Checking the job market",
+  "Planning your roadmap",
+  "Picking projects and resources",
 ];
 
 const TIPS = [
@@ -33,7 +33,7 @@ export default function Loading({ name }) {
   return (
     <section className="loading" aria-live="polite" aria-busy="true">
       <RouteArt looping />
-      <h2>{first ? `Drawing your route, ${first}…` : "Drawing your route…"}</h2>
+      <h2>{first ? `Working on your plan, ${first}` : "Working on your plan"}</h2>
       <ol className="stages">
         {STAGES.map((s, i) => (
           <li key={s} className={i < stage ? "done" : i === stage ? "now" : ""}>
@@ -43,10 +43,10 @@ export default function Loading({ name }) {
         ))}
       </ol>
       <div className="tip" key={tip}>
-        <span className="tip-label">Did you know?</span>
+        <span className="tip-label">While you wait</span>
         <p>{TIPS[tip]}</p>
       </div>
-      <p className="fine">Usually 15 to 40 seconds. Please keep this tab open.</p>
+      <p className="fine">This takes 15 to 40 seconds. Keep this tab open.</p>
     </section>
   );
 }

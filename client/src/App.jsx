@@ -96,7 +96,7 @@ export default function App() {
           Career Route
         </button>
         <div className="topbar-right">
-          <span className="topbar-note">No sign-up · Free · Private</span>
+          <span className="topbar-note">Free, no sign-up</span>
           <button
             className="icon-btn"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -149,7 +149,7 @@ export default function App() {
       </main>
 
       <footer className="site-foot">
-        <p>Made for CS students in Pakistan. AI advice is a starting point; talk to seniors and mentors too.</p>
+        <p>Made for CS students in Pakistan. Treat it as a starting point and talk to your seniors too.</p>
         <p className="credit">
           Developed by{" "}
           <a
