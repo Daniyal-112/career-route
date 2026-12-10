@@ -17,7 +17,7 @@ No sign-up, no email, and your name never leaves your browser.
 
 ## What you get
 
-- **Career persona.** A short profile of how you think (e.g. *"The Cloud Craftsman"*) plus three strengths taken from your answers.
+- **What stands out.** Three strengths taken straight from your answers, shown at the top of the plan.
 - **Top 3 careers with match scores.** Every "why it fits you" point quotes something you actually answered.
 - **The full range of CS.** Not just web, AI and UI/UX. It also covers networking, DevOps, data engineering, cyber security,
   embedded/IoT, game and AR/VR, ERP/SAP, QA, blockchain, systems programming, research and more (27 career areas).
