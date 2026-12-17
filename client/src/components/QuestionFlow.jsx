@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { visibleSections, toggleMultiValue } from "../data/questions";
 import { computeCompass } from "../data/compass";
 import { load, save, KEYS } from "../lib/storage";
+import { wakeServer } from "../api/career";
 import QuestionField from "./QuestionField";
 import JourneyRail from "./JourneyRail";
 import { ArrowLeft, ArrowRight, Check, Edit } from "./icons";
@@ -61,6 +62,8 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
   const compass = useMemo(() => computeCompass(answers), [answers]);
   const name = (answers.name || "").trim().split(" ")[0];
 
+  // wake the backend now so it is ready by the time they submit (pings again only while they keep answering)
+  useEffect(() => { wakeServer(); }, []);
   useEffect(() => { save(KEYS.step, safeIdx); }, [safeIdx]);
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
@@ -88,6 +91,7 @@ export default function QuestionFlow({ answers, setAnswers, onSubmit, onReset, e
   }, [item, answers, go, safeIdx, editing, total]);
 
   const setAnswer = useCallback((q, value) => {
+    wakeServer();
     setAnswers((prev) => ({ ...prev, [q.id]: value }));
     setFieldError(null);
     clearTimeout(timer.current);
