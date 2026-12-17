@@ -221,7 +221,7 @@ All of these go in `server/.env`. Only one AI key is required, everything else h
 | `POST` | `/api/career/analyze` | Takes the answers, returns `{ id, provider, result }` |
 | `GET` | `/api/career/r/:id` | Returns a saved plan for a share link. Answers are never returned |
 | `POST` | `/api/feedback` | Saves `{ name, message }` to the `feedbacks` collection. Needs MongoDB, 5 per hour per IP |
-| `GET` | `/api/health` | Returns `{ ok, db }`. Not rate limited, so it's safe for uptime monitors |
+| `GET` | `/api/health` | Returns `{ ok, db }`. The client calls it to wake the server. Not rate limited |
 
 ---
 
@@ -282,15 +282,13 @@ live on one URL with no CORS setup.
 **Backend only.** Set the root directory to `server`, build command `npm install`, start command `node server.js`.
 If the frontend is hosted somewhere else, also set `CLIENT_ORIGIN` to its URL.
 
-**Keeping it awake.** Free Render instances sleep after about 15 minutes without traffic. Point an uptime monitor
-(e.g. UptimeRobot, HTTP(s), every 5 minutes) at:
+**Sleeping and waking up.** Free Render instances sleep after about 15 minutes without traffic and take 30 to 50
+seconds to wake up. You don't need an uptime monitor for this. As soon as someone opens the questionnaire, the
+client pings `/api/health`, so the server wakes up while they answer. It pings again when they answer questions
+(at most once every 5 minutes), so it stays up until they submit. When nobody is using the site, nothing pings it
+and the server goes back to sleep, which saves your free instance hours.
 
-```
-https://your-app.onrender.com/api/health
-```
-
-Keep in mind that free instance hours are shared across your Render account, so keeping several free services awake 24/7
-can use them up before the month ends.
+The only slow case is a shared plan link opened while the server is asleep: the first load can take up to a minute.
 
 ---
 
