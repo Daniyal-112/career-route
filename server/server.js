@@ -49,7 +49,7 @@ if (allowedOrigins.length) {
   app.use("/api", cors({ origin: allowedOrigins, methods: ["GET", "POST"], maxAge: 600 }));
 }
 
-// uptime monitor pings this to keep the free Render instance awake, so it skips the rate limit
+// the client pings this to wake the free Render instance before someone submits, so it skips the rate limit
 app.get("/api/health", (_req, res) => {
   res.set("Cache-Control", "no-store");
   res.json({ ok: true, db: mongoose.connection.readyState === 1 });
